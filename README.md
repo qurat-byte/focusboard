@@ -1,0 +1,1 @@
+A responsive task tracker build with HTML, CSS, and vanilla JavaScript for DecodeLabs Project 1
