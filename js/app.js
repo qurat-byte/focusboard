@@ -1,6 +1,24 @@
 "use strict";
 
-let tasks = [];
+const store = {
+    get(key, fallback) {
+        try {
+            const raw = localStorage.getItem(key);
+            return raw === null ? fallback : JSON.parse(raw);
+        } catch {
+            return fallback;
+        }
+    },
+    set(key, value) {
+        try {
+            localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+            /* ignore: the app still works for this session */
+        }
+    },
+};
+
+let tasks = store.get("focusboard-tasks", []);
 let filter = "all";
 
 const countEl = document.getElementById("task-count");
@@ -39,23 +57,51 @@ function createTaskItem(task) {
 }
 
 
-function render() {
-    list.replaceChildren(...tasks.map(createTaskItem));
+function visibleTasks() {
+    if (filter === "active") return tasks.filter((t) => !t.done);
+    if (filter === "done") return tasks.filter((t) => t.done);
+    return tasks;
 }
 
+function render() {
+    const shown = visibleTasks();
+    list.replaceChildren(...shown.map(createTaskItem));
+
+    const remaining = tasks.filter((t) => !t.done).length;
+    countEl.textContent =
+        tasks.length === 0 ? "" : `${remaining} ${remaining === 1 ? "task" : "tasks"} left`;
+
+    const messages = {
+        all: "No tasks yet. Add your first one above.",
+        active: "Nothing left to do. Nice work.",
+        done: "No completed tasks yet.",
+    };
+    emptyEl.hidden = shown.length > 0;
+    emptyEl.textContent = messages[filter];
+
+    clearBtn.hidden = !tasks.some((t) => t.done);
+
+    filterBtns.forEach((btn) =>
+        btn.setAttribute("aria-pressed", String(btn.dataset.filter === filter))
+    );
+}
+function persist() {
+    store.set("focusboard-tasks", tasks);
+    render();
+}
 function addTask(text) {
     tasks.push({ id: Date.now(), text, done: false });
-    render();
+    persist();
 }
 
 function toggleTask(id) {
     tasks = tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t));
-    render();
+    persist();
 }
 
 function deleteTask(id) {
     tasks = tasks.filter((t) => t.id !== id);
-    render();
+    persist();
 }
 form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -65,5 +111,15 @@ form.addEventListener("submit", (event) => {
     input.value = "";
     input.focus();
 });
+filterBtns.forEach((btn) =>
+    btn.addEventListener("click", () => {
+        filter = btn.dataset.filter;
+        render();
+    })
+);
 
+clearBtn.addEventListener("click", () => {
+    tasks = tasks.filter((t) => !t.done);
+    persist();
+});
 render();
