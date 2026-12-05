@@ -11,3 +11,11 @@ Feels: Stressed about his/her assignment grades
 How might I let user add a task in minimum time?
 How might I show what task matters the most at a glance?
 How might the interface be calm?
+
+#Wireframe grey-white structure
+
+###Mobile (375px)
+![wireframe of mobile](/screenshot/wireframe-mobile.png)
+
+###Desktop (1024px)
+![wireframe of desktop](/screenshot/wireframe-desktop.png)
