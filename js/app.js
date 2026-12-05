@@ -122,4 +122,21 @@ clearBtn.addEventListener("click", () => {
     tasks = tasks.filter((t) => !t.done);
     persist();
 });
+const themeBtn = document.getElementById("theme-toggle");
+
+function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    themeBtn.setAttribute("aria-pressed", String(theme === "dark"));
+    themeBtn.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+}
+
+themeBtn.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    store.set("focusboard-theme", next);
+    applyTheme(next);
+});
+
+const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+applyTheme(store.get("focusboard-theme", prefersDark ? "dark" : "light"));
+
 render();
