@@ -6,8 +6,7 @@ https://qurat-byte.github.io/focusboard/
 
 ##Screenshots
 
-### Mobile (375px)
-![Focuboard on mobile](screenshot/mobile.png)
-
-### Desktop
-![Focusboard on desktop](screenshot/desktop.png)
+<p align="center">
+  <img src="screenshots/mobile.png" alt="FocusBoard on mobile" width="250">
+  <img src="screenshots/desktop.png" alt="FocusBoard on desktop" width="600">
+</p>
